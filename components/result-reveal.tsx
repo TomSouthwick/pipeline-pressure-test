@@ -8,6 +8,7 @@ import { DealExplorer, categoryKeyToTab, type DealExplorerTab } from "./deal-exp
 import { DealCardProvider } from "./deal-card";
 import { MethodologyPanel } from "./methodology-panel";
 import { OutputsBar } from "./outputs-bar";
+import { BenchmarkCompare, type BenchmarkCompareStats } from "./benchmark-compare";
 import { Button } from "@/components/ui/button";
 import { CRM_LABEL, type CrmGuess } from "@/lib/crm-detection";
 import { SalesforceIcon, HubSpotIcon, CRM_BRAND } from "./crm-icons";
@@ -56,14 +57,42 @@ export function ResultReveal({
   // then bleed it in. Reduced-motion shows it at once (the gauge doesn't run).
   const [revealSummary, setRevealSummary] = React.useState(false);
   React.useEffect(() => {
-    if (reduce) {
-      setRevealSummary(true);
-      return;
-    }
+    if (reduce) return;
     const t = setTimeout(() => setRevealSummary(true), 1900);
     return () => clearTimeout(t);
   }, [reduce]);
+  const showSummary = !!reduce || revealSummary;
   const insufficient = result.meta.insufficientData;
+  const [benchmark, setBenchmark] = React.useState<BenchmarkCompareStats | null>(
+    null
+  );
+
+  React.useEffect(() => {
+    if (insufficient || result.score == null) return;
+    let cancelled = false;
+    const score = result.score;
+    void fetch(`/api/benchmark?score=${score}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data || typeof data.sampleSize !== "number") return;
+        setBenchmark({
+          sampleSize: data.sampleSize,
+          medianOverallScore:
+            typeof data.medianOverallScore === "number"
+              ? data.medianOverallScore
+              : null,
+          betterThan:
+            typeof data.betterThan === "number" ? data.betterThan : null,
+        });
+      })
+      .catch(() => {
+        /* benchmark is optional — never block results */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [insufficient, result.score]);
+
   const weighting = weightingSummary(result);
   const sampleLabel =
     isSample && crm?.crm ? `Sample: ${CRM_LABEL[crm.crm]} export` : null;
@@ -143,8 +172,8 @@ export function ResultReveal({
             <div
               className="transition-all duration-700 ease-out"
               style={{
-                opacity: revealSummary ? 1 : 0,
-                transform: revealSummary ? "translateY(0)" : "translateY(6px)",
+                opacity: showSummary ? 1 : 0,
+                transform: showSummary ? "translateY(0)" : "translateY(6px)",
               }}
             >
             <h2
@@ -171,6 +200,7 @@ export function ResultReveal({
             {weighting && (
               <p className="mt-1 text-xs text-muted-2">{weighting}</p>
             )}
+            <BenchmarkCompare stats={benchmark} />
             {result.meta.quota != null &&
               result.meta.periodLabel &&
               result.meta.periodOpenValue != null && (

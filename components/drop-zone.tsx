@@ -79,8 +79,9 @@ export function DropZone({
             </span>
             <span className="text-muted"> or click to browse</span>
           </div>
-          <p className="text-xs text-muted-2">
-            Parsed in your browser — nothing is uploaded.
+          <p className="text-xs text-muted-2 text-center max-w-[16rem]">
+            Your deals never leave your browser. We store anonymous scores only,
+            so you can see how your pipeline compares.
           </p>
         </div>
       </div>
