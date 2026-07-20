@@ -132,6 +132,15 @@ describe("diagnostic engine", () => {
     expect(result.meta.dealsWithProbability).toBeGreaterThan(0);
   });
 
+  it("falls back to stage-map weighting without a probability column (C4)", () => {
+    const csv = `Deal Name,Stage,Amount,Close Date
+Acme,Commit,100000,6/15/2026
+Beta,Discovery,50000,7/15/2026`;
+    const { result } = analyze(csv, ["Commit"], 200_000);
+    expect(result.meta.weightingMethod).toBe("stage-map");
+    expect(result.meta.weightedPipeline).toBeGreaterThan(0);
+  });
+
   it("Salesforce and HubSpot samples tell different stories", () => {
     const sf = analyze(sampleSf).result.score!;
     const hs = analyze(sampleHs).result.score!;

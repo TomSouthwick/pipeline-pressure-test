@@ -43,7 +43,7 @@ export function parseDate(raw: string | null | undefined): Date | null {
   // M/D/Y or D/M/Y with / or - or . separators.
   const m = s.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})$/);
   if (m) {
-    let [, a, b, y] = m;
+    const [, a, b, y] = m;
     let year = parseInt(y, 10);
     if (year < 100) year += year < 70 ? 2000 : 1900;
     // Assume US M/D/Y (dominant in Salesforce/HubSpot US exports). If the

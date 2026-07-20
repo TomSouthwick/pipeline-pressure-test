@@ -99,16 +99,15 @@ export function Hero({
     const GAUGE_MS   = 6_700;  // gauge sweep duration
     const GAP_MS     = 10_000; // pause between cycles
 
-    // Reset gauge immediately so it shows 0 while cursor plays
-    setIdleAnimKey(0);
-
-    // Trigger gauge after cursor finishes
+    // Trigger gauge after cursor finishes (starts at 0 from initial state /
+    // the reset below when a cycle restarts).
     const gaugeTimer = setTimeout(() => {
       setIdleAnimKey(gaugeKeyRef.current++);
     }, CURSOR_MS);
 
-    // Start next cycle
+    // Reset gauge, then start next cycle so the cursor leads again at 0.
     const nextTimer = setTimeout(() => {
+      setIdleAnimKey(0);
       setCycleKey((k) => k + 1);
     }, CURSOR_MS + GAUGE_MS + GAP_MS);
 
