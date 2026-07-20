@@ -175,11 +175,11 @@ function MethodologyModal({
 
 export function MethodologyPanel({
   result,
-  mapping: _mapping,
   variant = "default",
   leading,
 }: {
   result: DiagnosticResult;
+  /** Kept for call-site API stability; methodology reads from `result`. */
   mapping: Mapping;
   variant?: "default" | "header";
   leading?: React.ReactNode;

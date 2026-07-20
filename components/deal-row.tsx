@@ -275,7 +275,13 @@ export function SortBtn({
     <button
       type="button"
       onClick={onClick}
-      aria-sort={active ? (ascending ? "ascending" : "descending") : undefined}
+      aria-label={
+        sortable
+          ? active
+            ? `${label}, sorted ${ascending ? "ascending" : "descending"}`
+            : `${label}, not sorted`
+          : undefined
+      }
       className={cn(
         "inline-flex items-center gap-1 cursor-pointer hover:text-foreground",
         active ? "text-foreground" : "text-muted"

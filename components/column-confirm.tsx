@@ -235,7 +235,8 @@ export function ColumnConfirm({
   const toggleLate = (v: string) =>
     setLateStages((prev) => {
       const next = new Set(prev);
-      next.has(v) ? next.delete(v) : next.add(v);
+      if (next.has(v)) next.delete(v);
+      else next.add(v);
       return next;
     });
 

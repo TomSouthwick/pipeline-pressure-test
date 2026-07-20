@@ -152,7 +152,7 @@ export function ScoreDial({
   const target = idle ? 93 : score;
 
   const mounted = React.useSyncExternalStore(
-    (_cb) => () => {},
+    () => () => {},
     () => true,
     () => false,
   );
