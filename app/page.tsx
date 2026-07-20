@@ -18,6 +18,7 @@ import { inferCrm, type CrmGuess } from "@/lib/crm-detection";
 import { runDiagnostic } from "@/lib/scoring-engine";
 import { DEFAULT_LATE_STAGES } from "@/lib/scoring-config";
 import { track, scoreBucket } from "@/lib/analytics";
+import { buildRunPayload, submitRunPayload } from "@/lib/benchmark-payload";
 import { cn } from "@/lib/cn";
 import type {
   DiagnosticResult,
@@ -186,6 +187,11 @@ export default function Home() {
         scoreBucket: scoreBucket(result.score),
         weighting: result.meta.weightingMethod ?? "none",
       });
+      const payload = buildRunPayload(result, {
+        isSample: stage.isSample,
+        crm: stage.crm,
+      });
+      if (payload) submitRunPayload(payload);
       setStage({
         name: "result",
         result,
@@ -280,7 +286,7 @@ export default function Home() {
               <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" strokeWidth="1.6" />
               <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
-            Runs in your browser. Nothing is uploaded.
+            Your deals never leave your browser. Anonymous scores only.
           </div>
         </footer>
       )}

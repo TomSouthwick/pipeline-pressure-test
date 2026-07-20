@@ -1,0 +1,7 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    "0000_pipeline_runs.sql"
+  ]
+}
